@@ -1,0 +1,145 @@
+<Window x:Class="Feather.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Feather.App"
+        Title="Feather APK"
+        Width="920" Height="660" MinWidth="700" MinHeight="540"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        FontSize="13"
+        TextOptions.TextFormattingMode="Display"
+        AllowDrop="True"
+        DragEnter="Window_DragEnter"
+        DragOver="Window_DragOver"
+        DragLeave="Window_DragLeave"
+        Drop="Window_Drop">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <Border Grid.Row="0" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="22,13">
+      <Grid>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Width="26" Height="26" CornerRadius="7" Background="{StaticResource AccentBrush}">
+            <TextBlock Text="F" Foreground="White" FontWeight="Bold" FontSize="14"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock Text="Feather APK" FontSize="15" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+          <TextBlock Text="Android apps, without the bulk" FontSize="12" Foreground="{StaticResource MutedBrush}"
+                     Margin="10,1,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
+        <Button x:Name="SettingsButton" Content="Settings" Style="{StaticResource GhostButton}"
+                HorizontalAlignment="Right" VerticalAlignment="Center" Click="Settings_Click"/>
+      </Grid>
+    </Border>
+
+    <!-- Drop target -->
+    <Grid x:Name="DropView" Grid.Row="1">
+      <Grid x:Name="DropZone" MaxWidth="640" Margin="32" VerticalAlignment="Center">
+        <Rectangle x:Name="DropZoneBorder" RadiusX="14" RadiusY="14"
+                   Stroke="{StaticResource LineBrush}" StrokeThickness="1.5"
+                   StrokeDashArray="4 2.5" Fill="{StaticResource CardBrush}"/>
+        <StackPanel Margin="42,40" HorizontalAlignment="Center">
+          <Border Width="62" Height="62" CornerRadius="16" Background="{StaticResource AccentSoftBrush}"
+                  HorizontalAlignment="Center">
+            <TextBlock Text="APK" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" FontSize="13"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock Text="Drop an APK to run it" FontSize="24" FontWeight="SemiBold"
+                     HorizontalAlignment="Center" Margin="0,20,0,0"/>
+          <TextBlock Text="Feather starts a separate Android runtime on demand. Nothing is installed into Windows."
+                     FontSize="12.5" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
+                     TextAlignment="Center" MaxWidth="430" Margin="0,9,0,0"/>
+          <Button Content="Open APK…" Style="{StaticResource PrimaryButton}"
+                  Click="OpenApk_Click" Margin="0,22,0,0" MinWidth="136" HorizontalAlignment="Center"/>
+          <TextBlock Text="You can also drag a file anywhere onto this window."
+                     FontSize="11.5" Foreground="{StaticResource MutedBrush}"
+                     HorizontalAlignment="Center" Margin="0,14,0,0"/>
+        </StackPanel>
+      </Grid>
+    </Grid>
+
+    <!-- Progress -->
+    <Grid x:Name="BusyView" Grid.Row="1" Visibility="Collapsed">
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="420">
+        <ProgressBar IsIndeterminate="True" Height="4" Foreground="{StaticResource AccentBrush}"
+                     Background="{StaticResource LineBrush}" BorderThickness="0"/>
+        <TextBlock x:Name="BusyText" Margin="0,20,0,0" FontSize="14"
+                   HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+        <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Click="Cancel_Click"
+                Margin="0,20,0,0" HorizontalAlignment="Center"/>
+      </StackPanel>
+    </Grid>
+
+    <!-- Running app -->
+    <Grid x:Name="RunningView" Grid.Row="1" Visibility="Collapsed">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+      <Border Grid.Row="0" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource LineBrush}"
+              BorderThickness="0,0,0,1" Padding="20,11">
+        <Grid>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock x:Name="RunningTitle" FontSize="15" FontWeight="SemiBold"/>
+            <TextBlock x:Name="RunningSubtitle" FontSize="11.5" Foreground="{StaticResource MutedBrush}"
+                       Margin="0,2,0,0"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <Button Content="Open APK…" Style="{StaticResource GhostButton}" Click="OpenApk_Click"/>
+            <Button Content="Stop app" Style="{StaticResource GhostButton}" Click="StopApp_Click" Margin="6,0,0,0"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <Border Grid.Row="1" Background="#0F0F12" ClipToBounds="True">
+        <Grid>
+          <local:DeviceViewHost x:Name="DeviceHost" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+          <Border x:Name="DisplayOverlay" Background="#0F0F12">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+              <TextBlock x:Name="DisplayOverlayText" Text="Starting display…" Foreground="#9A9AA3"
+                         FontSize="12.5" HorizontalAlignment="Center"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- Error -->
+    <Grid x:Name="ErrorView" Grid.Row="1" Visibility="Collapsed">
+      <StackPanel MaxWidth="620" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="36">
+        <TextBlock Text="Couldn't run this APK" FontSize="22" FontWeight="SemiBold"/>
+        <TextBlock x:Name="ErrorText" Margin="0,12,0,0" TextWrapping="Wrap" FontSize="13.5"/>
+        <TextBlock x:Name="ErrorHint" Margin="0,9,0,0" TextWrapping="Wrap" FontSize="11.5"
+                   Foreground="{StaticResource MutedBrush}"/>
+        <StackPanel Orientation="Horizontal" Margin="0,22,0,0">
+          <Button Content="Try another APK" Style="{StaticResource PrimaryButton}" Click="OpenApk_Click"/>
+          <Button Content="Open log folder" Style="{StaticResource SecondaryButton}" Click="OpenLogs_Click" Margin="9,0,0,0"/>
+          <Button Content="Copy details" Style="{StaticResource SecondaryButton}" Click="CopyDetails_Click" Margin="9,0,0,0"/>
+        </StackPanel>
+      </StackPanel>
+    </Grid>
+
+    <Border Grid.Row="2" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="20,7">
+      <Grid>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="#B9B9C0" VerticalAlignment="Center"/>
+          <TextBlock x:Name="StatusText" Text="Ready" FontSize="11.5" Foreground="{StaticResource MutedBrush}"
+                     Margin="7,0,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <Button x:Name="StopRuntimeButton" Content="Stop Android" Style="{StaticResource LinkButton}"
+                  Click="StopRuntime_Click" Visibility="Collapsed" Margin="0,0,14,0"/>
+          <TextBlock x:Name="RuntimeText" Text="Android: not running" FontSize="11.5"
+                     Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+          <TextBlock x:Name="VersionText" Text="v0.1.0" FontSize="11.5" Foreground="{StaticResource MutedBrush}"
+                     VerticalAlignment="Center" Margin="14,0,0,0"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

@@ -1,0 +1,13 @@
+bin/
+obj/
+dist/
+.vs/
+
+# local review and run artifacts
+ask_claude_fill.py
+claude-review-prompt.txt
+obsidian-run-state.txt
+obsidian-screen.png
+feather-window.png
+*.user
+*.suo
